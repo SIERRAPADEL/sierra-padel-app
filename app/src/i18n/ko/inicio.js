@@ -201,6 +201,7 @@ export default {
   'Para jugar desde las {desde}': '플레이 시간: {desde}부터',
   'Precio de la promo: ${precio}': '프로모션 가격: ${precio}',
   'Préndelas y reclama: {titulo}.': '알림을 켜고 받으세요: {titulo}.',
+  'Bases': '이용 조건',
   'Se aplica sola al pagar en el club': '클럽에서 결제할 때 자동으로 적용돼요',
   'De {desde} a {hasta}': '{desde}~{hasta}',
   'Ya cerró el plazo de esta promo. Prende las notificaciones y te avisamos la próxima.': '이 프로모션은 마감됐어요. 알림을 켜면 다음 프로모션을 알려 드려요.',

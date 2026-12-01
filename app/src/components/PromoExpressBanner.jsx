@@ -229,7 +229,9 @@ export default function PromoExpressBanner() {
             <p className="text-2xl font-black text-sp-gray leading-tight" style={{ textWrap: 'balance' }}>
               {abierta.titulo}
             </p>
-            {abierta.descripcion && (
+            {/* Las promos del club con BASES las explican en el bloque de abajo (qué es, cuándo, requisitos);
+                su descripción corta sólo se queda para las que no traen bases (servidor viejo). */}
+            {abierta.descripcion && !(abierta.origen === 'club' && abierta.bases) && (
               <p className="text-[15px] text-gray-600 mt-2 leading-snug">{abierta.descripcion}</p>
             )}
             {/* 🎂 Su cupón de cumpleaños, A LA VISTA (German, 26-nov-2026): para dictarlo en el club o
@@ -247,7 +249,7 @@ export default function PromoExpressBanner() {
             )}
             {/* La hora de JUGAR no es el plazo para RECLAMAR. Confundirlas es como se
                 pierde una reserva, así que se dicen por separado y con todas sus letras. */}
-            {abierta.hora_desde && (
+            {abierta.hora_desde && !abierta.bases && (
               <p className="text-sm text-gray-500 mt-2 font-semibold">
                 🎾 {abierta.hora_hasta
                   ? t('Para jugar de {desde} a {hasta}', { desde: String(abierta.hora_desde).slice(0, 5), hasta: String(abierta.hora_hasta).slice(0, 5) })
@@ -261,6 +263,17 @@ export default function PromoExpressBanner() {
               </p>
             )}
 
+            {/* 📜 LAS BASES (German, 30-nov-2026: «que todas tengan sus bases»): generadas en el servidor de los
+                campos reales de la promo — qué da, cuándo, requisitos y reglas del club. */}
+            {abierta.bases && (
+              <div className="mt-3 rounded-xl px-4 py-3" style={{ background: '#f4f4f8' }}>
+                <p className="text-xs font-bold uppercase tracking-wide text-gray-400 mb-1">{t('Bases')}</p>
+                <ul className="text-[13px] text-gray-600 leading-snug flex flex-col gap-1">
+                  {String(abierta.bases).split('\n').filter(Boolean).map((l, i) => <li key={i}>• {l}</li>)}
+                </ul>
+              </div>
+            )}
+
             {esLink(abierta) ? null : abierta.bloqueada ? (
               <div className="mt-4">
                 <PrenderAvisos compacto motivo={t('Préndelas y reclama: {titulo}.', { titulo: abierta.titulo })} />
@@ -271,8 +284,8 @@ export default function PromoExpressBanner() {
               // las aplica solo al cobrar. Decirle "ya cerró" a alguien que todavía puede
               // venir por su hamburguesa es correr al cliente con una mentira.
               <p className="text-sm text-gray-600 mt-4 font-semibold">
-                {abierta.nota || t('Se aplica sola al pagar en el club')}
-                {(abierta.hora_desde || abierta.hora_hasta) && (
+                {abierta.bases ? t('Se aplica sola al pagar en el club') : (abierta.nota || t('Se aplica sola al pagar en el club'))}
+                {!abierta.bases && (abierta.hora_desde || abierta.hora_hasta) && (
                   <span className="block text-gray-400 font-medium mt-1">
                     {t('De {desde} a {hasta}', { desde: String(abierta.hora_desde || '').slice(0, 5), hasta: String(abierta.hora_hasta || '').slice(0, 5) })}
                   </span>

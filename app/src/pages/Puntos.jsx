@@ -61,6 +61,20 @@ function useCountdown(expiresAt) {
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
+// 📜 Las BASES de una promo (las genera el servidor de sus campos reales). Plegadas: una línea «Bases»
+// que se abre con un toque, para no alargar la lista de promos.
+function BasesPromo({ bases }) {
+  if (!bases) return null;
+  return (
+    <details className="mt-1">
+      <summary className="text-xs font-semibold text-gray-400 cursor-pointer select-none">{t('Bases')}</summary>
+      <ul className="text-xs text-gray-500 leading-snug flex flex-col gap-0.5 mt-1">
+        {String(bases).split('\n').filter(Boolean).map((l, i) => <li key={i}>• {l}</li>)}
+      </ul>
+    </details>
+  );
+}
+
 function getNivelActual(niveles, nivelPC = 0) {
   for (let i = niveles.length - 1; i >= 0; i--) {
     if (nivelPC >= niveles[i].min_pc) return { ...niveles[i], index: i };
@@ -501,6 +515,7 @@ export default function Puntos() {
                     🔔 {p.motivo_bloqueo}
                   </p>
                 )}
+                <BasesPromo bases={p.bases} />
               </div>
               <button
                 onClick={() => reclamarPromo(p.id)}
@@ -529,6 +544,7 @@ export default function Puntos() {
                   <div className="flex-1">
                     <p className="text-sm font-bold text-sp-gray">{p.nombre}</p>
                     <p className="text-xs text-sp-green font-semibold">{p.valor}</p>
+                    <BasesPromo bases={p.bases} />
                   </div>
                   <span className={`text-xs font-bold px-2 py-1 rounded-full ${p.estado === 'usada' ? 'bg-gray-100 text-gray-400' : 'bg-sp-green-light text-sp-green-dark'}`}>
                     {p.estado === 'usada' ? t('Usada') : t('Lista')}

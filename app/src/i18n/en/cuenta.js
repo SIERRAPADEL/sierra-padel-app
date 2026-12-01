@@ -124,6 +124,7 @@ export default {
   "Hasta {fecha}": "Until {fecha}",
   "Reclamar": "Claim",
   "Prende tus notificaciones y reclama: {promo}.": "Turn on your notifications and claim: {promo}.",
+  "Bases": "Terms",
   "Mis promos": "My promos",
   "Usada": "Used",
   "Lista": "Ready",

@@ -201,6 +201,7 @@ export default {
   'Para jugar desde las {desde}': 'To play from {desde}',
   'Precio de la promo: ${precio}': 'Promo price: ${precio}',
   'Préndelas y reclama: {titulo}.': 'Turn them on and claim: {titulo}.',
+  'Bases': 'Terms',
   'Se aplica sola al pagar en el club': 'Applies automatically when you pay at the club',
   'De {desde} a {hasta}': 'From {desde} to {hasta}',
   'Ya cerró el plazo de esta promo. Prende las notificaciones y te avisamos la próxima.': "This promo is closed. Turn on notifications and we'll tell you about the next one.",

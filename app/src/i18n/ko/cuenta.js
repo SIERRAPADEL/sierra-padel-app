@@ -123,6 +123,7 @@ export default {
   "Hasta {fecha}": "{fecha}까지",
   "Reclamar": "받기",
   "Prende tus notificaciones y reclama: {promo}.": "알림을 켜고 받으세요: {promo}.",
+  "Bases": "이용 조건",
   "Mis promos": "내 프로모션",
   "Usada": "사용됨",
   "Lista": "사용 가능",
