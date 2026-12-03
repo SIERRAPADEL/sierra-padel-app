@@ -338,8 +338,8 @@ export default {
   // 🔗 Promotor único: la promo del link (27-oct-2026)
   "🎁 Tu promoción quedó ligada a esta reserva": "🎁 Your promo is linked to this booking",
   "Se aplica sola al hacer check-in en este turno.": "It applies automatically at check-in for this slot.",
-  "Sólo el {fecha} a las {hora}, reservando aquí. Se aplica sola al hacer check-in.": "Only on {fecha} at {hora}, booking here. It applies automatically at check-in.",
+  "Sólo el {fecha}, reservando aquí, a cualquier hora excepto de 6:30 a 7:30 pm. Se aplica sola al hacer check-in.": "Only on {fecha}, booking here, at any time except 6:30 to 7:30 pm. It applies automatically at check-in.",
   "Quedan {n} canchas con la promo.": "{n} courts left with the promo.",
-  "Para usarla, deja el día y la hora de la promoción.": "To use it, keep the promo date and time.",
+  "Para usarla, deja el día de la promoción y elige una hora permitida.": "To use it, keep the promo date and pick an allowed time.",
   "Esta promoción ya no está vigente; puedes reservar a precio normal.": "This promo is no longer valid; you can book at the regular price.",
 };

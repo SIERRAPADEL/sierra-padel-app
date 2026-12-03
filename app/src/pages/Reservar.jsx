@@ -439,7 +439,6 @@ export default function Reservar() {
   // sólo ESA reserva recibe el beneficio en el check-in.
   const puToken        = (!tienePromo && !esCumple && urlParams.get('pu')) || null;
   const puFecha        = puToken && /^\d{4}-\d{2}-\d{2}$/.test(urlParams.get('fecha') || '') ? urlParams.get('fecha') : null;
-  const puHora         = puToken && /^\d{2}:\d{2}$/.test(urlParams.get('hora') || '') ? urlParams.get('hora') : null;
 
   // Puede venir a "Mis reservas" desde Mi cuenta (state) o desde un push (?tab=mis)
   const [mainTab, setMainTab] = useState(
@@ -452,7 +451,7 @@ export default function Reservar() {
     esTodoONada ? proximoMartes() : (puFecha || (esCumple && cumpleDesde > hoyISO() ? cumpleDesde : hoyISO()))
   );
   const [canchas2, setCanchas2]       = useState([]);     // 2x1: las dos canchas elegidas
-  const [hora, setHora]               = useState(esTodoONada ? '20:30' : (puHora || null));
+  const [hora, setHora]               = useState(esTodoONada ? '20:30' : null);
   const [horasDisp, setHorasDisp]     = useState(null);   // [{hora, libres}] del backend
   const [canchasDisp, setCanchasDisp] = useState(null);
   const [loadingCanchas, setLoadingCanchas] = useState(false);
@@ -492,12 +491,15 @@ export default function Reservar() {
         if (!d?.ok) { setPromoPU({ ok: false }); return; }
         setPromoPU(d);
         if (d.fecha) setFecha(d.fecha);
+        // 🔓 La promo vale a cualquier hora (menos las bloqueadas): ya no se prellena la hora.
         if (d.hora) setHora(d.hora);
       })
       .catch(() => setPromoPU({ ok: false }));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const conPromoPU = !!(puToken && promoPU?.ok && promoPU.vigente && fecha === promoPU.fecha && hora === promoPU.hora);
+  // Horas que NO pueden usar la promo (config del club: 6:30-7:30 pm). Con la promo del link no se muestran.
+  const puBloq = (puToken && promoPU?.ok && promoPU.vigente && Array.isArray(promoPU.bloqueadas)) ? promoPU.bloqueadas : [];
+  const conPromoPU = !!(puToken && promoPU?.ok && promoPU.vigente && fecha === promoPU.fecha && hora && !puBloq.includes(hora));
 
   // Horas con disponibilidad (oculta pasadas si es hoy, marca llenas)
   useEffect(() => {
@@ -619,9 +621,10 @@ export default function Reservar() {
   const puedeConfirmarClase  = coachSel && horaSel && fechaClase;
 
   // Grid de horas: usa la disponibilidad del backend; si no cargó, el grid fijo de siempre.
-  const gridHoras = horasDisp
+  const gridHoras = (horasDisp
     ? horasDisp
-    : HORARIOS.map(h => ({ hora: h, libres: null }));
+    : HORARIOS.map(h => ({ hora: h, libres: null }))
+  ).filter(x => !(puBloq.length && fecha === promoPU?.fecha && puBloq.includes(x.hora)));
 
   // ─── Pantalla de exito ────────────────────────────────────────────────────
   if (done) {
@@ -700,10 +703,10 @@ export default function Reservar() {
                 <>
                   <p style={{ fontSize: 12, fontWeight: 800, color: '#fff', lineHeight: 1.2 }}>{promoPU.texto}</p>
                   <p style={{ fontSize: 11, color: 'rgba(255,255,255,.7)', marginTop: 2 }}>
-                    {t('Sólo el {fecha} a las {hora}, reservando aquí. Se aplica sola al hacer check-in.', { fecha: promoPU.fecha, hora: promoPU.hora })}
+                    {t('Sólo el {fecha}, reservando aquí, a cualquier hora excepto de 6:30 a 7:30 pm. Se aplica sola al hacer check-in.', { fecha: promoPU.fecha })}
                     {promoPU.tipo === 'general' && promoPU.quedan != null ? ' ' + t('Quedan {n} canchas con la promo.', { n: promoPU.quedan }) : ''}
                   </p>
-                  {!conPromoPU && <p style={{ fontSize: 11, color: '#ffd9a0', marginTop: 2 }}>{t('Para usarla, deja el día y la hora de la promoción.')}</p>}
+                  {!conPromoPU && <p style={{ fontSize: 11, color: '#ffd9a0', marginTop: 2 }}>{t('Para usarla, deja el día de la promoción y elige una hora permitida.')}</p>}
                 </>
               ) : (
                 <p style={{ fontSize: 12, fontWeight: 700, color: '#fff' }}>{t('Esta promoción ya no está vigente; puedes reservar a precio normal.')}</p>
