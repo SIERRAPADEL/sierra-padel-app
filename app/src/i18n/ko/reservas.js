@@ -338,6 +338,7 @@ export default {
   // 🔗 Promotor único: la promo del link (27-oct-2026)
   "🎁 Tu promoción quedó ligada a esta reserva": "🎁 프로모션이 이 예약에 연결됐어요",
   "Se aplica sola al hacer check-in en este turno.": "이 시간대 체크인 때 자동으로 적용돼요.",
+  "Sólo el {fecha}. Se aplica sola al hacer check-in.": "{fecha}에만 적용돼요. 체크인 때 자동으로 적용돼요.",
   "Sólo el {fecha}, reservando aquí, a cualquier hora excepto de 6:30 a 7:30 pm. Se aplica sola al hacer check-in.": "{fecha}에 여기서 예약할 때만, 오후 6:30~7:30를 제외한 모든 시간에 적용돼요. 체크인 때 자동으로 적용돼요.",
   "Quedan {n} canchas con la promo.": "프로모션 코트가 {n}개 남았어요.",
   "Para usarla, deja el día de la promoción y elige una hora permitida.": "사용하려면 프로모션 날짜를 유지하고 가능한 시간을 선택하세요.",

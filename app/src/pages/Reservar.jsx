@@ -703,7 +703,7 @@ export default function Reservar() {
                 <>
                   <p style={{ fontSize: 12, fontWeight: 800, color: '#fff', lineHeight: 1.2 }}>{promoPU.texto}</p>
                   <p style={{ fontSize: 11, color: 'rgba(255,255,255,.7)', marginTop: 2 }}>
-                    {t('Sólo el {fecha}, reservando aquí, a cualquier hora excepto de 6:30 a 7:30 pm. Se aplica sola al hacer check-in.', { fecha: promoPU.fecha })}
+                    {promoPU.valida ? `${promoPU.valida}. ` : ''}{promoPU.valida ? t('Sólo el {fecha}. Se aplica sola al hacer check-in.', { fecha: promoPU.fecha }) : t('Sólo el {fecha}, reservando aquí, a cualquier hora excepto de 6:30 a 7:30 pm. Se aplica sola al hacer check-in.', { fecha: promoPU.fecha })}
                     {promoPU.tipo === 'general' && promoPU.quedan != null ? ' ' + t('Quedan {n} canchas con la promo.', { n: promoPU.quedan }) : ''}
                   </p>
                   {!conPromoPU && <p style={{ fontSize: 11, color: '#ffd9a0', marginTop: 2 }}>{t('Para usarla, deja el día de la promoción y elige una hora permitida.')}</p>}
