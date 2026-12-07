@@ -491,8 +491,7 @@ export default function Reservar() {
         if (!d?.ok) { setPromoPU({ ok: false }); return; }
         setPromoPU(d);
         if (d.fecha) setFecha(d.fecha);
-        // 🔓 La promo vale a cualquier hora (menos las bloqueadas): ya no se prellena la hora.
-        if (d.hora) setHora(d.hora);
+        // 🔓 La promo vale a cualquier hora (menos las bloqueadas): NUNCA se prellena la hora (ni la del backend ni un &hora= de links viejos).
       })
       .catch(() => setPromoPU({ ok: false }));
   // eslint-disable-next-line react-hooks/exhaustive-deps
