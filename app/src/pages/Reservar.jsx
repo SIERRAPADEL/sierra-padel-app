@@ -406,7 +406,7 @@ function BannerCierre({ cierre, fecha }) {
         target="_blank" rel="noreferrer"
         style={{ display: 'inline-block', marginTop: 10, background: '#25D366', color: '#fff', fontWeight: 800, fontSize: 13, padding: '8px 14px', borderRadius: 10, textDecoration: 'none' }}
       >
-        {t('Escríbenos por WhatsApp')}
+        {t('Escribenos por WhatsApp')}
       </a>
     </div>
   );
