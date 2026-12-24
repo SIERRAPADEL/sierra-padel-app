@@ -392,6 +392,26 @@ for (let m = 7 * 60; m <= 22 * 60; m += 30) {
 // día equivocado. Justo la hora en que la gente reserva.
 // Se usa la zona del club y no la del celular a propósito: quien reserva desde fuera de
 // Monclova —de viaje, o con el teléfono en otra zona— tiene que ver el día del CLUB.
+// 🎄 Cierre de reservas por fechas (club_config.cierre_reservas, lo manda el backend en
+// /reservas/horas-disponibles como `cierre:{mensaje}`). El botón abre el WhatsApp del club
+// (el mismo número que ya usa Login.jsx en «Escríbenos por WhatsApp»).
+const WA_CLUB_NUMBER = '528662081434';
+function BannerCierre({ cierre, fecha }) {
+  const texto = fecha ? `Hola, quiero programar una reta para el ${fecha}` : 'Hola, quiero programar una reta';
+  return (
+    <div data-testid="banner-cierre" style={{ background: '#fff7e6', border: '1px solid #f5c26b', borderRadius: 12, padding: '12px 14px', marginBottom: 12 }}>
+      <p style={{ fontSize: 13, fontWeight: 700, color: '#7a4a00', lineHeight: 1.35 }}>{cierre.mensaje}</p>
+      <a
+        href={`https://wa.me/${WA_CLUB_NUMBER}?text=${encodeURIComponent(texto)}`}
+        target="_blank" rel="noreferrer"
+        style={{ display: 'inline-block', marginTop: 10, background: '#25D366', color: '#fff', fontWeight: 800, fontSize: 13, padding: '8px 14px', borderRadius: 10, textDecoration: 'none' }}
+      >
+        {t('Escríbenos por WhatsApp')}
+      </a>
+    </div>
+  );
+}
+
 function hoyISO() {
   // 'en-CA' da exactamente AAAA-MM-DD, que es lo que espera un <input type="date">.
   return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Monterrey' });
@@ -453,6 +473,8 @@ export default function Reservar() {
   const [canchas2, setCanchas2]       = useState([]);     // 2x1: las dos canchas elegidas
   const [hora, setHora]               = useState(esTodoONada ? '20:30' : null);
   const [horasDisp, setHorasDisp]     = useState(null);   // [{hora, libres}] del backend
+  const [cierre, setCierre]           = useState(null);   // {mensaje} si la fecha elegida está en cierre
+  const [cierreHoy, setCierreHoy]     = useState(null);   // {mensaje} si HOY está dentro de un cierre (banner de arriba)
   const [canchasDisp, setCanchasDisp] = useState(null);
   const [loadingCanchas, setLoadingCanchas] = useState(false);
   const [cancha, setCancha]           = useState(null);
@@ -502,13 +524,27 @@ export default function Reservar() {
 
   // Horas con disponibilidad (oculta pasadas si es hoy, marca llenas)
   useEffect(() => {
-    if (!fecha) { setHorasDisp(null); return; }
+    if (!fecha) { setHorasDisp(null); setCierre(null); return; }
     setHorasDisp(null);
+    setCierre(null);
     apiFetch(`/reservas/horas-disponibles?fecha=${fecha}`)
-      .then(d => setHorasDisp(d.ok ? d.horas : null))
-      .catch(() => setHorasDisp(null));
+      .then(d => {
+        setHorasDisp(d.ok ? d.horas : null);
+        setCierre(d.ok && d.cierre ? d.cierre : null);
+        if (fecha === hoyISO()) setCierreHoy(d.ok && d.cierre ? d.cierre : null);
+      })
+      .catch(() => { setHorasDisp(null); setCierre(null); });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fecha]);
+
+  // Banner de arriba: ¿HOY está dentro de un cierre? (si entró con otra fecha por un link, se pregunta aparte)
+  useEffect(() => {
+    if (fecha === hoyISO()) return;
+    apiFetch(`/reservas/horas-disponibles?fecha=${hoyISO()}`)
+      .then(d => setCierreHoy(d.ok && d.cierre ? d.cierre : null))
+      .catch(() => {});
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Fetch canchas disponibles cuando se elige fecha + hora
   useEffect(() => {
@@ -616,7 +652,7 @@ export default function Reservar() {
     setTarifa(null);
   }
 
-  const puedeConfirmarCancha = hora && fecha && (esCumple ? canchas2.length === 2 : cancha);
+  const puedeConfirmarCancha = !cierre && hora && fecha && (esCumple ? canchas2.length === 2 : cancha);
   const puedeConfirmarClase  = coachSel && horaSel && fechaClase;
 
   // Grid de horas: usa la disponibilidad del backend; si no cargó, el grid fijo de siempre.
@@ -683,6 +719,8 @@ export default function Reservar() {
     <div className="page safe-bottom">
       <div className="bg-sp-green px-5 pt-[env(safe-area-inset-top)] pb-0">
         <p className="text-white font-black text-lg pt-3 mb-3">{t('Reservar')}</p>
+        {/* 🎄 Cierre de reservas: hoy está dentro de un cierre */}
+        {cierreHoy && <BannerCierre cierre={cierreHoy} />}
         {/* Banner promo express tipo 2 */}
         {tienePromo && (
           <div style={{ background: 'rgba(0,0,0,.25)', borderRadius: 12, padding: '10px 14px', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -795,7 +833,8 @@ export default function Reservar() {
               />
             </div>
 
-            <div className="card">
+            {cierre && <BannerCierre cierre={cierre} fecha={fecha} />}
+            {!cierre && <div className="card">
               <p className="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-3">{t('Horario · renta 90 min')}</p>
               {gridHoras.length === 0 ? (
                 <p className="text-sm text-gray-400 text-center py-4">{t('Ya no hay horarios para hoy')}</p>
@@ -822,9 +861,9 @@ export default function Reservar() {
                   })}
                 </div>
               )}
-            </div>
+            </div>}
 
-            {hora && (
+            {hora && !cierre && (
               <div className="card">
                 <p className="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-3">
                   {esCumple ? t('Canchas disponibles · marca 2 ({n}/2)', { n: canchas2.length }) : t('Canchas disponibles')}
