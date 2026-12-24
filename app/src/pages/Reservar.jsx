@@ -396,11 +396,12 @@ for (let m = 7 * 60; m <= 22 * 60; m += 30) {
 // /reservas/horas-disponibles como `cierre:{mensaje}`). El botón abre el WhatsApp del club
 // (el mismo número que ya usa Login.jsx en «Escríbenos por WhatsApp»).
 const WA_CLUB_NUMBER = '528662081434';
-function BannerCierre({ cierre, fecha }) {
+function BannerCierre({ cierre, fecha, solicitud }) {
   const texto = fecha ? `Hola, quiero programar una reta para el ${fecha}` : 'Hola, quiero programar una reta';
   return (
     <div data-testid="banner-cierre" style={{ background: '#fff7e6', border: '1px solid #f5c26b', borderRadius: 12, padding: '12px 14px', marginBottom: 12 }}>
       <p style={{ fontSize: 13, fontWeight: 700, color: '#7a4a00', lineHeight: 1.35 }}>{cierre.mensaje}</p>
+      {solicitud && <p style={{ fontSize: 12, color: '#7a4a00', marginTop: 6 }}>{t('Puedes pedir tu horario: queda como solicitud y te confirmamos para abrirte la cancha.')}</p>}
       <a
         href={`https://wa.me/${WA_CLUB_NUMBER}?text=${encodeURIComponent(texto)}`}
         target="_blank" rel="noreferrer"
@@ -604,7 +605,7 @@ export default function Reservar() {
       setLoading(false);
       if (d.ok) {
         setDone({ fecha, hora, detalle: t('Canchas {a} y {b} · la cancha {b} va por la casa 🎂', { a: canchas2[0], b: canchas2[1] }),
-          promo: null, primera: null });
+          promo: null, primera: null, cierre: d.cierre || null });
       } else setError(d.error || t('No se pudo enviar la solicitud'));
       return;
     }
@@ -639,6 +640,7 @@ export default function Reservar() {
         promo:   tienePromo ? { codigo: promoCodigo, precio: promoPrecio, titulo: promoTitulo } : null,
         promotor: data.promotor ? { texto: data.promotor.texto } : null,
         promotorRechazo: data.promotor_rechazo || null,
+        cierre: data.cierre || null,
         primera: esPrimera ? { precio: Number(data.data.promo_precio) || 200, bote: boteInfo } : null,
       });
     } else {
@@ -652,7 +654,7 @@ export default function Reservar() {
     setTarifa(null);
   }
 
-  const puedeConfirmarCancha = !cierre && hora && fecha && (esCumple ? canchas2.length === 2 : cancha);
+  const puedeConfirmarCancha = hora && fecha && (esCumple ? canchas2.length === 2 : cancha);
   const puedeConfirmarClase  = coachSel && horaSel && fechaClase;
 
   // Grid de horas: usa la disponibilidad del backend; si no cargó, el grid fijo de siempre.
@@ -680,6 +682,12 @@ export default function Reservar() {
             {t('Tu solicitud llego al panel del club. Te avisaremos en cuanto quede confirmada — al confirmarse podras invitar a tus jugadores.')}
           </p>
         </div>
+        {done.cierre && (
+          <div data-testid="aviso-cierre-solicitud" style={{ background: '#fff7e6', border: '1px solid #f5c26b', borderRadius: 16, padding: '12px 14px', width: '100%', maxWidth: 320, textAlign: 'center' }}>
+            <p style={{ fontSize: 13, fontWeight: 700, color: '#7a4a00', lineHeight: 1.35 }}>{done.cierre.mensaje}</p>
+            <p style={{ fontSize: 12, color: '#7a4a00', marginTop: 6 }}>{t('Tu solicitud quedó registrada; te confirmamos para abrirte la cancha.')}</p>
+          </div>
+        )}
         {done.promo && (
           <div style={{ background: 'linear-gradient(135deg,var(--sp-dark-a),var(--sp-dark-b))', border: '1px solid var(--sp-on-dark)', borderRadius: 16, padding: '14px 16px', width: '100%', maxWidth: 320, textAlign: 'center' }}>
             <p style={{ fontSize: 10, fontWeight: 700, color: 'var(--sp-on-dark)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 6 }}>{t('Promo Express aplicada')}</p>
@@ -833,8 +841,8 @@ export default function Reservar() {
               />
             </div>
 
-            {cierre && <BannerCierre cierre={cierre} fecha={fecha} />}
-            {!cierre && <div className="card">
+            {cierre && <BannerCierre cierre={cierre} fecha={fecha} solicitud />}
+            <div className="card">
               <p className="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-3">{t('Horario · renta 90 min')}</p>
               {gridHoras.length === 0 ? (
                 <p className="text-sm text-gray-400 text-center py-4">{t('Ya no hay horarios para hoy')}</p>
@@ -861,9 +869,9 @@ export default function Reservar() {
                   })}
                 </div>
               )}
-            </div>}
+            </div>
 
-            {hora && !cierre && (
+            {hora && (
               <div className="card">
                 <p className="text-xs text-gray-400 font-semibold uppercase tracking-wide mb-3">
                   {esCumple ? t('Canchas disponibles · marca 2 ({n}/2)', { n: canchas2.length }) : t('Canchas disponibles')}
